@@ -1,7 +1,11 @@
 package com.proj.roomservice.entity;
 
+import com.proj.roomservice.constants.FacilityType;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -13,17 +17,20 @@ import jakarta.persistence.Table;
 @Table(name = "room_facilities")
 public class RoomFacility {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @Column
-    private String facilityType; // BULB, FAN, AC, BED, WARDROBE
-    @Column
-    private Integer quantity;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @ManyToOne
-    @JoinColumn(name = "room_id", nullable = false)
-    private Room room;
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private FacilityType facilityType; // BULB, FAN, AC, BED, WARDROBE
+
+	@Column
+	private Integer quantity;
+
+	@ManyToOne
+	@JoinColumn(name = "room_id", nullable = false)
+	private Room room;
 
 	public Long getId() {
 		return id;
@@ -33,11 +40,11 @@ public class RoomFacility {
 		this.id = id;
 	}
 
-	public String getFacilityType() {
+	public FacilityType getFacilityType() {
 		return facilityType;
 	}
 
-	public void setFacilityType(String facilityType) {
+	public void setFacilityType(FacilityType facilityType) {
 		this.facilityType = facilityType;
 	}
 
@@ -57,4 +64,3 @@ public class RoomFacility {
 		this.room = room;
 	}
 }
-

@@ -1,12 +1,17 @@
 package com.proj.roomservice.payload;
 
+import java.util.List;
+
 public class RoomDto {
-	
+
 	private String roomNo;
 	private Integer floor;
 	private Long wardenId;
 	private String status;
 	private RoomFacilityDto roomFacility;
+	private Integer capacity;
+	private String occupancyStatus;
+	private List<StudentDto> students;
 
 	public String getRoomNo() {
 		return roomNo;
@@ -47,4 +52,29 @@ public class RoomDto {
 	public void setRoomFacility(RoomFacilityDto roomFacility) {
 		this.roomFacility = roomFacility;
 	}
+
+	public Integer getCapacity() {
+		return capacity;
+	}
+
+	public void setCapacity(Integer capacity) {
+		this.capacity = capacity;
+	}
+
+	public List<StudentDto> getStudents() {
+		return students;
+	}
+
+	public void setStudents(List<StudentDto> students) {
+		this.students = students;
+	}
+
+	public String getOccupancyStatus() {
+		return occupancyStatus;
+	}
+
+	public void setOccupancyStatus(String occupancyStatus) {
+		this.occupancyStatus = occupancyStatus;
+	}
+
 }

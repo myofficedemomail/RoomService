@@ -17,31 +17,31 @@ import jakarta.persistence.Table;
 @Table(name = "rooms")
 public class Room {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @Column(nullable = false, unique = true)
-    private String roomNumber;
-    @Column
-    private Integer floor;
+	@Column(nullable = false, unique = true)
+	private String roomNumber;
+	@Column
+	private Integer floor;
 
-    @Column(nullable = false)
-    private Integer capacity;
-    @Column
-    private Long createdByWardenId;
-    @Column
-    private String status;//Y/N
-    @Column
-    private LocalDate createdDate;
-    @Column
-    private LocalDate updateDate;
+	@Column(nullable = false)
+	private Integer capacity;
+	@Column
+	private Long createdByWardenId;
+	@Column
+	private String status;// Y/N
+	@Column
+	private LocalDate createdDate;
+	@Column
+	private LocalDate updateDate;
 
-    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<RoomFacility> facilities = new ArrayList<>();
+	@OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<RoomFacility> facilities = new ArrayList<>();
 
-    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<RoomStudentMapping> students = new ArrayList<>();
+	@OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<RoomStudentMapping> students = new ArrayList<>();
 
 	public Long getId() {
 		return id;
@@ -106,6 +106,21 @@ public class Room {
 	public void setStudents(List<RoomStudentMapping> students) {
 		this.students = students;
 	}
-	
-}
 
+	public LocalDate getCreatedDate() {
+		return createdDate;
+	}
+
+	public void setCreatedDate(LocalDate createdDate) {
+		this.createdDate = createdDate;
+	}
+
+	public LocalDate getUpdateDate() {
+		return updateDate;
+	}
+
+	public void setUpdateDate(LocalDate updateDate) {
+		this.updateDate = updateDate;
+	}
+
+}
