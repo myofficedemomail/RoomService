@@ -4,15 +4,15 @@ import java.time.LocalDate;
 
 public class StudentDto {
 
-    private Long studentId;
+    private String studentId;
     private LocalDate assignedDate;
     private String status;
 
-    public Long getStudentId() {
+    public String getStudentId() {
         return studentId;
     }
 
-    public void setStudentId(Long studentId) {
+    public void setStudentId(String studentId) {
         this.studentId = studentId;
     }
 

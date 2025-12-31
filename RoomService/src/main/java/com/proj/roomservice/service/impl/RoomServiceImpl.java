@@ -3,6 +3,7 @@ package com.proj.roomservice.service.impl;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,7 +21,6 @@ import com.proj.roomservice.payload.OptionData;
 import com.proj.roomservice.payload.PageResponse;
 import com.proj.roomservice.payload.RoomDto;
 import com.proj.roomservice.payload.RoomFacilityDto;
-import com.proj.roomservice.payload.StudentAssignRequest;
 import com.proj.roomservice.payload.StudentDto;
 import com.proj.roomservice.repository.RoomRepository;
 import com.proj.roomservice.repository.RoomStudentMappingRepository;
@@ -82,22 +82,31 @@ public class RoomServiceImpl implements RoomService {
 
     @Override
     public void deleteRoom(Long id) {
+
         log.info("Deleting room {}", id);
-        roomRepository.deleteById(id);
+
+        Room room = roomRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Room not found"));
+
+        roomRepository.delete(room);
     }
 
     @Override
     public RoomDto getRoomById(Long id) {
+
         log.info("Fetching room {}", id);
-        return map(roomRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Room not found")));
+
+        Room room = roomRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Room not found"));
+
+        return map(room);
     }
 
     @Override
     public PageResponse<RoomDto> getAllRooms(String status,
-                                            String occupancyStatus,
-                                            int page,
-                                            int size) {
+                                             String occupancyStatus,
+                                             int page,
+                                             int size) {
 
         log.info("Fetching rooms status={} occupancyStatus={} page={} size={}",
                 status, occupancyStatus, page, size);
@@ -113,20 +122,17 @@ public class RoomServiceImpl implements RoomService {
                 .map(this::map)
                 .filter(dto -> occupancyStatus == null
                         || dto.getOccupancyStatus().equalsIgnoreCase(occupancyStatus))
-                .toList();
+                .collect(Collectors.toList());
 
         PageResponse<RoomDto> response = new PageResponse<>();
         response.setContent(dtoList);
         response.setPage(page);
         response.setSize(size);
-        response.setTotalElements(dtoList.size());
+        response.setTotalElements(rooms.getTotalElements());
         response.setTotalPages(rooms.getTotalPages());
-
-        log.info("Returning {} rooms", dtoList.size());
 
         return response;
     }
-
 
     @Override
     public void enableDisableRoom(String roomNumber, String status) {
@@ -141,74 +147,56 @@ public class RoomServiceImpl implements RoomService {
                 .orElseThrow(() -> new IllegalArgumentException("Room not found"));
 
         room.setStatus(status);
-    }
-
-	@Override
-	public void assignStudent(StudentAssignRequest request) {
-
-		log.info("Assign request received for student {} to room {}", request.getStudentId(), request.getRoomNumber());
-
-		studentRepo.findByStudentIdAndStatus(request.getStudentId(), "Y").ifPresent(existing -> {
-			String assignedRoom = existing.getRoom().getRoomNumber();
-			log.warn("Student {} already assigned to room {}", request.getStudentId(), assignedRoom);
-			throw new IllegalStateException(
-					"Student " + request.getStudentId() + " is already assigned to room " + assignedRoom);
-		});
-
-		Room room = roomRepository.findByRoomNumber(request.getRoomNumber())
-				.orElseThrow(() -> new IllegalArgumentException("Room not found"));
-
-		long allocated = room.getStudents().stream().filter(s -> "Y".equals(s.getStatus())).count();
-
-		if (allocated >= room.getCapacity()) {
-			log.warn("Room {} is full", room.getRoomNumber());
-			throw new IllegalStateException("Room is full");
-		}
-
-		RoomStudentMapping mapping = new RoomStudentMapping();
-		mapping.setStudentId(request.getStudentId());
-		mapping.setAssignedDate(LocalDate.now());
-		mapping.setStatus("Y");
-		mapping.setRoom(room);
-
-		room.getStudents().add(mapping);
-
-		log.info("Student {} successfully assigned to room {}", request.getStudentId(), room.getRoomNumber());
-	}
-
-    @Override
-    public void removeStudent(String roomNumber, Long studentId) {
-
-        log.info("Removing student {} from room {}", studentId, roomNumber);
-
-        Room room = roomRepository.findByRoomNumber(roomNumber)
-                .orElseThrow(() -> new IllegalArgumentException("Room not found"));
-
-        RoomStudentMapping m = room.getStudents().stream()
-                .filter(s -> s.getStudentId().equals(studentId) && "Y".equals(s.getStatus()))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Student not assigned"));
-
-        m.setStatus("N");
-        studentRepo.save(m);
+        room.setUpdateDate(LocalDate.now());
     }
 
     @Override
-    public RoomDto getRoomByStudentId(Long studentId) {
+    public RoomDto getRoomByStudentId(String studentId) {
 
         log.info("Fetching room for student {}", studentId);
 
-        return map(
+        RoomStudentMapping mapping =
                 studentRepo.findByStudentIdAndStatus(studentId, "Y")
-                        .orElseThrow(() -> new IllegalArgumentException("Student not assigned"))
-                        .getRoom()
-        );
+                        .orElseThrow(() ->
+                                new IllegalArgumentException("Student not assigned"));
+
+        return map(mapping.getRoom());
+    }
+
+    @Override
+    public List<OptionData> getEnabledRoomOptions() {
+
+        log.info("Fetching enabled room options");
+
+        List<Room> rooms = roomRepository.findByStatus(RoomStatus.ROOM_AVAILABLE);
+
+        List<OptionData> options = new ArrayList<>();
+
+        for (Room room : rooms) {
+            options.add(new OptionData(room.getRoomNumber(), room.getRoomNumber()));
+        }
+
+        return options;
+    }
+
+    @Override
+    public RoomDto getRoomByRoomNumber(String roomNumber) {
+
+        log.info("Fetching room details for roomNumber={}", roomNumber);
+
+        Room room = roomRepository.findByRoomNumber(roomNumber)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Room not found with roomNumber " + roomNumber));
+
+        return map(room);
     }
 
     private List<RoomFacility> buildFacilities(RoomFacilityDto dto, Room room) {
 
         List<RoomFacility> list = new ArrayList<>();
-        if (dto == null) return list;
+        if (dto == null)
+            return list;
 
         add(list, FacilityType.FAN, dto.getNoOfFan(), room);
         add(list, FacilityType.BULB, dto.getNoOfBulb(), room);
@@ -219,7 +207,11 @@ public class RoomServiceImpl implements RoomService {
         return list;
     }
 
-    private void add(List<RoomFacility> list, FacilityType type, Integer qty, Room room) {
+    private void add(List<RoomFacility> list,
+                     FacilityType type,
+                     Integer qty,
+                     Room room) {
+
         if (qty != null && qty > 0) {
             RoomFacility f = new RoomFacility();
             f.setFacilityType(type);
@@ -240,21 +232,26 @@ public class RoomServiceImpl implements RoomService {
         dto.setOccupancyStatus(getOccupancyStatus(room));
         dto.setRoomFacility(mapFacilities(room.getFacilities()));
         dto.setStudents(mapStudents(room.getStudents()));
+
         return dto;
     }
 
     private String getOccupancyStatus(Room room) {
 
-        long allocated = room.getStudents().stream()
+        long allocated = room.getStudents()
+                .stream()
                 .filter(s -> "Y".equals(s.getStatus()))
                 .count();
 
-        return allocated >= room.getCapacity() ? "FULL" : "AVAILABLE";
+        return allocated >= room.getCapacity()
+                ? "FULL"
+                : "AVAILABLE";
     }
 
     private RoomFacilityDto mapFacilities(List<RoomFacility> list) {
 
-        if (list == null || list.isEmpty()) return null;
+        if (list == null || list.isEmpty())
+            return null;
 
         RoomFacilityDto dto = new RoomFacilityDto();
 
@@ -273,7 +270,9 @@ public class RoomServiceImpl implements RoomService {
     private List<StudentDto> mapStudents(List<RoomStudentMapping> list) {
 
         List<StudentDto> dtoList = new ArrayList<>();
-        if (list == null) return dtoList;
+
+        if (list == null)
+            return dtoList;
 
         for (RoomStudentMapping s : list) {
             if ("Y".equals(s.getStatus())) {
@@ -286,28 +285,4 @@ public class RoomServiceImpl implements RoomService {
         }
         return dtoList;
     }
-    
-    @Override
-    public List<OptionData> getEnabledRoomOptions() {
-
-        log.info("Fetching enabled room options");
-
-        List<Room> rooms = roomRepository.findByStatus("Y");
-
-        List<OptionData> options = new ArrayList<>();
-
-        for (Room room : rooms) {
-            options.add(
-                    new OptionData(
-                            room.getRoomNumber(),
-                            room.getRoomNumber()
-                    )
-            );
-        }
-
-        log.info("Returning {} enabled rooms", options.size());
-
-        return options;
-    }
-
 }

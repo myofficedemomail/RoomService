@@ -6,7 +6,7 @@ public class RoomDto {
 
 	private String roomNo;
 	private Integer floor;
-	private Long wardenId;
+	private String wardenId;
 	private String status;
 	private RoomFacilityDto roomFacility;
 	private Integer capacity;
@@ -29,11 +29,11 @@ public class RoomDto {
 		this.floor = floor;
 	}
 
-	public Long getWardenId() {
+	public String getWardenId() {
 		return wardenId;
 	}
 
-	public void setWardenId(Long wardenId) {
+	public void setWardenId(String wardenId) {
 		this.wardenId = wardenId;
 	}
 

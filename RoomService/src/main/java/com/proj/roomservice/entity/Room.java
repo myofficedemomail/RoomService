@@ -29,7 +29,7 @@ public class Room {
 	@Column(nullable = false)
 	private Integer capacity;
 	@Column
-	private Long createdByWardenId;
+	private String createdByWardenId;
 	@Column
 	private String status;// Y/N
 	@Column
@@ -75,11 +75,11 @@ public class Room {
 		this.capacity = capacity;
 	}
 
-	public Long getCreatedByWardenId() {
+	public String getCreatedByWardenId() {
 		return createdByWardenId;
 	}
 
-	public void setCreatedByWardenId(Long createdByWardenId) {
+	public void setCreatedByWardenId(String createdByWardenId) {
 		this.createdByWardenId = createdByWardenId;
 	}
 

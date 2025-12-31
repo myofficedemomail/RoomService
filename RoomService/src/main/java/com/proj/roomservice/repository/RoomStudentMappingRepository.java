@@ -6,8 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.proj.roomservice.entity.RoomStudentMapping;
 
-public interface RoomStudentMappingRepository
-        extends JpaRepository<RoomStudentMapping, Long> {
+public interface RoomStudentMappingRepository extends JpaRepository<RoomStudentMapping, String> {
 
-    Optional<RoomStudentMapping> findByStudentIdAndStatus(Long studentId, String status);
+	Optional<RoomStudentMapping> findByStudentIdAndStatus(String studentId, String status);
 }

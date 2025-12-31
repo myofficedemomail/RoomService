@@ -21,12 +21,11 @@ public interface RoomService {
 
 	void enableDisableRoom(String roomNumber, String status);
 
-	void assignStudent(StudentAssignRequest request);
-
-	void removeStudent(String roomNumber, Long studentId);
-
-	RoomDto getRoomByStudentId(Long studentId);
+	RoomDto getRoomByStudentId(String studentId);
 	
 	List<OptionData> getEnabledRoomOptions();
+	
+	RoomDto getRoomByRoomNumber(String roomNumber);
+
 
 }

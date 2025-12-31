@@ -3,7 +3,7 @@ package com.proj.roomservice.payload;
 public class StudentAssignRequest {
 
     private String roomNumber;
-    private Long studentId;
+    private String studentId;
 
     public String getRoomNumber() {
         return roomNumber;
@@ -13,11 +13,11 @@ public class StudentAssignRequest {
         this.roomNumber = roomNumber;
     }
 
-    public Long getStudentId() {
+    public String getStudentId() {
         return studentId;
     }
 
-    public void setStudentId(Long studentId) {
+    public void setStudentId(String studentId) {
         this.studentId = studentId;
     }
 }

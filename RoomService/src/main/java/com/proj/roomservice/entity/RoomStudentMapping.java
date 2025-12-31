@@ -21,7 +21,7 @@ public class RoomStudentMapping {
 
     // Reference only (comes from Student Service)
     @Column(nullable = false)
-    private Long studentId;
+    private String studentId;
 
     private LocalDate assignedDate;
 
@@ -39,11 +39,11 @@ public class RoomStudentMapping {
 		this.id = id;
 	}
 
-	public Long getStudentId() {
+	public String getStudentId() {
 		return studentId;
 	}
 
-	public void setStudentId(Long studentId) {
+	public void setStudentId(String studentId) {
 		this.studentId = studentId;
 	}
 
