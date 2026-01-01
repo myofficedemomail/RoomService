@@ -1,6 +1,7 @@
 package com.proj.roomservice.entity;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,21 +16,25 @@ import jakarta.persistence.Table;
 @Table(name = "room_student_mapping")
 public class RoomStudentMapping {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    // Reference only (comes from Student Service)
-    @Column(nullable = false)
-    private String studentId;
+	// Reference only (comes from Student Service)
+	@Column(nullable = false)
+	private String studentId;
 
-    private LocalDate assignedDate;
+	private LocalDateTime assignedDate;
 
-    private String status; // Y/N
+	private String status; // Y/N
 
-    @ManyToOne
-    @JoinColumn(name = "room_id", nullable = false)
-    private Room room;
+	@ManyToOne
+	@JoinColumn(name = "room_id", nullable = false)
+	private Room room;
+
+	private String assignedBy;
+	private String updatedBy;
+	private LocalDateTime updatedDate;
 
 	public Long getId() {
 		return id;
@@ -47,11 +52,11 @@ public class RoomStudentMapping {
 		this.studentId = studentId;
 	}
 
-	public LocalDate getAssignedDate() {
+	public LocalDateTime getAssignedDate() {
 		return assignedDate;
 	}
 
-	public void setAssignedDate(LocalDate assignedDate) {
+	public void setAssignedDate(LocalDateTime assignedDate) {
 		this.assignedDate = assignedDate;
 	}
 
@@ -70,4 +75,29 @@ public class RoomStudentMapping {
 	public void setRoom(Room room) {
 		this.room = room;
 	}
+
+	public String getAssignedBy() {
+		return assignedBy;
+	}
+
+	public void setAssignedBy(String assignedBy) {
+		this.assignedBy = assignedBy;
+	}
+
+	public String getUpdatedBy() {
+		return updatedBy;
+	}
+
+	public void setUpdatedBy(String updatedBy) {
+		this.updatedBy = updatedBy;
+	}
+
+	public LocalDateTime getUpdatedDate() {
+		return updatedDate;
+	}
+
+	public void setUpdatedDate(LocalDateTime updatedDate) {
+		this.updatedDate = updatedDate;
+	}
+
 }

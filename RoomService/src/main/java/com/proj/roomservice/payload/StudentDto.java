@@ -1,11 +1,11 @@
 package com.proj.roomservice.payload;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class StudentDto {
 
     private String studentId;
-    private LocalDate assignedDate;
+    private LocalDateTime assignedDate;
     private String status;
 
     public String getStudentId() {
@@ -16,11 +16,11 @@ public class StudentDto {
         this.studentId = studentId;
     }
 
-    public LocalDate getAssignedDate() {
+    public LocalDateTime getAssignedDate() {
         return assignedDate;
     }
 
-    public void setAssignedDate(LocalDate assignedDate) {
+    public void setAssignedDate(LocalDateTime assignedDate) {
         this.assignedDate = assignedDate;
     }
 

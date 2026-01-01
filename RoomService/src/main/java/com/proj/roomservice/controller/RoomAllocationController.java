@@ -43,10 +43,11 @@ public class RoomAllocationController {
     @PutMapping("/remove")
     public ResponseEntity<RoomAllocationResponse> remove(
             @RequestParam String roomNumber,
-            @RequestParam String studentId) {
+            @RequestParam String studentId,
+            @RequestParam String wardenId) {
 
         log.info("remove student");
-        return ResponseEntity.ok(service.removeStudent(roomNumber, studentId));
+        return ResponseEntity.ok(service.removeStudent(roomNumber, studentId,wardenId));
     }
 
     @Operation(summary = "Replace room for student")

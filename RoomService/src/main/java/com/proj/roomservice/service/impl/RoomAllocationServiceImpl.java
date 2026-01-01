@@ -1,6 +1,6 @@
 package com.proj.roomservice.service.impl;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,7 +27,7 @@ public class RoomAllocationServiceImpl implements RoomAllocationService {
     private final RoomStudentMappingRepository studentRepo;
 
     public RoomAllocationServiceImpl(RoomRepository roomRepository,
-                           RoomStudentMappingRepository studentRepo) {
+                                     RoomStudentMappingRepository studentRepo) {
         this.roomRepository = roomRepository;
         this.studentRepo = studentRepo;
     }
@@ -35,7 +35,10 @@ public class RoomAllocationServiceImpl implements RoomAllocationService {
     @Override
     public RoomAllocationResponse assignStudent(StudentAssignRequest request) {
 
-        log.info("Assign student {} to room {}", request.getStudentId(), request.getRoomNumber());
+        log.info("Assign student {} to room {} by warden {}",
+                request.getStudentId(),
+                request.getRoomNumber(),
+                request.getWardenId());
 
         studentRepo.findByStudentIdAndStatus(request.getStudentId(), "Y")
                 .ifPresent(m -> {
@@ -61,7 +64,8 @@ public class RoomAllocationServiceImpl implements RoomAllocationService {
 
         RoomStudentMapping mapping = new RoomStudentMapping();
         mapping.setStudentId(request.getStudentId());
-        mapping.setAssignedDate(LocalDate.now());
+        mapping.setAssignedDate(LocalDateTime.now());
+        mapping.setAssignedBy(request.getWardenId());
         mapping.setStatus("Y");
         mapping.setRoom(room);
 
@@ -79,9 +83,12 @@ public class RoomAllocationServiceImpl implements RoomAllocationService {
     }
 
     @Override
-    public RoomAllocationResponse removeStudent(String roomNumber, String studentId) {
+    public RoomAllocationResponse removeStudent(String roomNumber,
+                                                 String studentId,
+                                                 String wardenId) {
 
-        log.info("Remove student {} from room {}", studentId, roomNumber);
+        log.info("Remove student {} from room {} by warden {}",
+                studentId, roomNumber, wardenId);
 
         Room room = roomRepository.findByRoomNumber(roomNumber)
                 .orElseThrow(() -> new IllegalArgumentException("Room not found"));
@@ -96,6 +103,9 @@ public class RoomAllocationServiceImpl implements RoomAllocationService {
                 );
 
         mapping.setStatus("N");
+        mapping.setUpdatedBy(wardenId);
+        mapping.setUpdatedDate(LocalDateTime.now());
+
         studentRepo.save(mapping);
 
         int allocated = (int) room.getStudents().stream()
@@ -116,10 +126,11 @@ public class RoomAllocationServiceImpl implements RoomAllocationService {
     @Override
     public RoomAllocationResponse replaceRoom(RoomReplaceRequest request) {
 
-        log.info("Replace room student {} from {} to {}",
+        log.info("Replace room student {} from {} to {} by warden {}",
                 request.getStudentId(),
                 request.getFromRoomNumber(),
-                request.getToRoomNumber());
+                request.getToRoomNumber(),
+                request.getWardenId());
 
         RoomStudentMapping current = studentRepo
                 .findByStudentIdAndStatus(request.getStudentId(), "Y")
@@ -148,11 +159,15 @@ public class RoomAllocationServiceImpl implements RoomAllocationService {
             throw new IllegalStateException("Target room is full");
 
         current.setStatus("N");
+        current.setUpdatedBy(request.getWardenId());
+        current.setUpdatedDate(LocalDateTime.now());
+
         studentRepo.save(current);
 
         RoomStudentMapping newMapping = new RoomStudentMapping();
         newMapping.setStudentId(request.getStudentId());
-        newMapping.setAssignedDate(LocalDate.now());
+        newMapping.setAssignedDate(LocalDateTime.now());
+        newMapping.setAssignedBy(request.getWardenId());
         newMapping.setStatus("Y");
         newMapping.setRoom(target);
 

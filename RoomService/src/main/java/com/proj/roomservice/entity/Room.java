@@ -1,6 +1,7 @@
 package com.proj.roomservice.entity;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,9 +34,9 @@ public class Room {
 	@Column
 	private String status;// Y/N
 	@Column
-	private LocalDate createdDate;
+	private LocalDateTime createdDate;
 	@Column
-	private LocalDate updateDate;
+	private LocalDateTime updateDate;
 
 	@OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<RoomFacility> facilities = new ArrayList<>();
@@ -107,19 +108,19 @@ public class Room {
 		this.students = students;
 	}
 
-	public LocalDate getCreatedDate() {
+	public LocalDateTime getCreatedDate() {
 		return createdDate;
 	}
 
-	public void setCreatedDate(LocalDate createdDate) {
+	public void setCreatedDate(LocalDateTime createdDate) {
 		this.createdDate = createdDate;
 	}
 
-	public LocalDate getUpdateDate() {
+	public LocalDateTime getUpdateDate() {
 		return updateDate;
 	}
 
-	public void setUpdateDate(LocalDate updateDate) {
+	public void setUpdateDate(LocalDateTime updateDate) {
 		this.updateDate = updateDate;
 	}
 

@@ -1,6 +1,6 @@
 package com.proj.roomservice.service.impl;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -30,259 +30,248 @@ import com.proj.roomservice.service.RoomService;
 @Transactional
 public class RoomServiceImpl implements RoomService {
 
-    private static final Logger log = LoggerFactory.getLogger(RoomServiceImpl.class);
+	private static final Logger log = LoggerFactory.getLogger(RoomServiceImpl.class);
 
-    private final RoomRepository roomRepository;
-    private final RoomStudentMappingRepository studentRepo;
+	private final RoomRepository roomRepository;
+	private final RoomStudentMappingRepository studentRepo;
 
-    public RoomServiceImpl(RoomRepository roomRepository,
-                           RoomStudentMappingRepository studentRepo) {
-        this.roomRepository = roomRepository;
-        this.studentRepo = studentRepo;
-    }
+	public RoomServiceImpl(RoomRepository roomRepository, RoomStudentMappingRepository studentRepo) {
+		this.roomRepository = roomRepository;
+		this.studentRepo = studentRepo;
+	}
 
-    @Override
-    public RoomDto createRoom(RoomDto dto) {
+	@Override
+	public RoomDto createRoom(RoomDto dto) {
 
-        log.info("Creating room {}", dto.getRoomNo());
+		log.info("Creating room {}", dto.getRoomNo());
 
-        if (dto.getCapacity() == null || dto.getCapacity() <= 0)
-            throw new IllegalArgumentException("Invalid capacity");
+		if (dto.getCapacity() == null || dto.getCapacity() <= 0)
+			throw new IllegalArgumentException("Invalid capacity");
 
-        Room room = new Room();
-        room.setRoomNumber(dto.getRoomNo());
-        room.setFloor(dto.getFloor());
-        room.setCapacity(dto.getCapacity());
-        room.setCreatedByWardenId(dto.getWardenId());
-        room.setStatus(RoomStatus.ROOM_AVAILABLE);
-        room.setCreatedDate(LocalDate.now());
-        room.setFacilities(buildFacilities(dto.getRoomFacility(), room));
+		Room room = new Room();
+		room.setRoomNumber(dto.getRoomNo());
+		room.setFloor(dto.getFloor());
+		room.setCapacity(dto.getCapacity());
+		room.setCreatedByWardenId(dto.getWardenId());
+		room.setStatus(RoomStatus.ROOM_AVAILABLE);
+		room.setCreatedDate(LocalDateTime.now());
+		room.setFacilities(buildFacilities(dto.getRoomFacility(), room));
 
-        return map(roomRepository.save(room));
-    }
+		return map(roomRepository.save(room));
+	}
 
-    @Override
-    public RoomDto updateRoom(Long id, RoomDto dto) {
+	@Override
+	public RoomDto updateRoom(Long id, RoomDto dto) {
 
-        log.info("Updating room {}", id);
+		log.info("Updating room {}", id);
 
-        Room room = roomRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Room not found"));
+		Room room = roomRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Room not found"));
 
-        room.setFloor(dto.getFloor());
-        room.setCapacity(dto.getCapacity());
-        room.setStatus(dto.getStatus());
-        room.setUpdateDate(LocalDate.now());
+		room.setFloor(dto.getFloor());
+		room.setCapacity(dto.getCapacity());
+		room.setStatus(dto.getStatus());
+		room.setUpdateDate(LocalDateTime.now());
 
-        room.getFacilities().clear();
-        room.getFacilities().addAll(buildFacilities(dto.getRoomFacility(), room));
+		room.getFacilities().clear();
+		room.getFacilities().addAll(buildFacilities(dto.getRoomFacility(), room));
 
-        return map(room);
-    }
+		return map(room);
+	}
 
-    @Override
-    public void deleteRoom(Long id) {
+	@Override
+	public void deleteRoom(Long id) {
 
-        log.info("Deleting room {}", id);
+		log.info("Deleting room {}", id);
 
-        Room room = roomRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Room not found"));
+		Room room = roomRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Room not found"));
 
-        roomRepository.delete(room);
-    }
+		roomRepository.delete(room);
+	}
 
-    @Override
-    public RoomDto getRoomById(Long id) {
+	@Override
+	public RoomDto getRoomById(Long id) {
 
-        log.info("Fetching room {}", id);
+		log.info("Fetching room {}", id);
 
-        Room room = roomRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Room not found"));
+		Room room = roomRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Room not found"));
 
-        return map(room);
-    }
+		return map(room);
+	}
 
-    @Override
-    public PageResponse<RoomDto> getAllRooms(String status,
-                                             String occupancyStatus,
-                                             int page,
-                                             int size) {
+	@Override
+	public PageResponse<RoomDto> getAllRooms(String status, String occupancyStatus, int page, int size) {
 
-        log.info("Fetching rooms status={} occupancyStatus={} page={} size={}",
-                status, occupancyStatus, page, size);
+		log.info("Fetching rooms status={} occupancyStatus={} page={} size={}", status, occupancyStatus, page, size);
 
-        PageRequest pageable = PageRequest.of(page, size);
+		PageRequest pageable = PageRequest.of(page, size);
 
-        Page<Room> rooms = status == null
-                ? roomRepository.findAll(pageable)
-                : roomRepository.findByStatus(status, pageable);
+		Page<Room> rooms = status == null ? roomRepository.findAll(pageable)
+				: roomRepository.findByStatus(status, pageable);
 
-        List<RoomDto> dtoList = rooms.getContent()
-                .stream()
-                .map(this::map)
-                .filter(dto -> occupancyStatus == null
-                        || dto.getOccupancyStatus().equalsIgnoreCase(occupancyStatus))
-                .collect(Collectors.toList());
+		List<RoomDto> dtoList = rooms.getContent().stream().map(this::map)
+				.filter(dto -> occupancyStatus == null || dto.getOccupancyStatus().equalsIgnoreCase(occupancyStatus))
+				.collect(Collectors.toList());
 
-        PageResponse<RoomDto> response = new PageResponse<>();
-        response.setContent(dtoList);
-        response.setPage(page);
-        response.setSize(size);
-        response.setTotalElements(rooms.getTotalElements());
-        response.setTotalPages(rooms.getTotalPages());
+		PageResponse<RoomDto> response = new PageResponse<>();
+		response.setContent(dtoList);
+		response.setPage(page);
+		response.setSize(size);
+		response.setTotalElements(rooms.getTotalElements());
+		response.setTotalPages(rooms.getTotalPages());
 
-        return response;
-    }
+		return response;
+	}
 
-    @Override
-    public void enableDisableRoom(String roomNumber, String status) {
+	@Override
+	public void enableDisableRoom(String roomNumber, String status) {
 
-        log.info("Updating room {} status {}", roomNumber, status);
+		log.info("Updating room {} status {}", roomNumber, status);
 
-        if (!RoomStatus.ROOM_AVAILABLE.equals(status)
-                && !RoomStatus.ROOM_NOT_AVAILABLE.equals(status))
-            throw new IllegalArgumentException("Invalid status");
+		if (!RoomStatus.ROOM_AVAILABLE.equals(status) && !RoomStatus.ROOM_NOT_AVAILABLE.equals(status)) {
+			throw new IllegalArgumentException("Invalid room status value");
+		}
 
-        Room room = roomRepository.findByRoomNumber(roomNumber)
-                .orElseThrow(() -> new IllegalArgumentException("Room not found"));
+		Room room = roomRepository.findByRoomNumber(roomNumber)
+				.orElseThrow(() -> new IllegalArgumentException("Room not found"));
 
-        room.setStatus(status);
-        room.setUpdateDate(LocalDate.now());
-    }
+		// prevent disable if students are assigned
+		if (RoomStatus.ROOM_NOT_AVAILABLE.equals(status)) {
 
-    @Override
-    public RoomDto getRoomByStudentId(String studentId) {
+			long assignedCount = room.getStudents().stream().filter(s -> "Y".equals(s.getStatus())).count();
 
-        log.info("Fetching room for student {}", studentId);
+			if (assignedCount > 0) {
+				throw new IllegalStateException("Room " + roomNumber + " cannot be disabled because " + assignedCount
+						+ " student(s) are currently assigned");
+			}
+		}
 
-        RoomStudentMapping mapping =
-                studentRepo.findByStudentIdAndStatus(studentId, "Y")
-                        .orElseThrow(() ->
-                                new IllegalArgumentException("Student not assigned"));
+		room.setStatus(status);
+		room.setUpdateDate(LocalDateTime.now());
 
-        return map(mapping.getRoom());
-    }
+		log.info("Room {} status updated to {}", roomNumber, status);
+	}
 
-    @Override
-    public List<OptionData> getEnabledRoomOptions() {
+	@Override
+	public RoomDto getRoomByStudentId(String studentId) {
 
-        log.info("Fetching enabled room options");
+		log.info("Fetching room for student {}", studentId);
 
-        List<Room> rooms = roomRepository.findByStatus(RoomStatus.ROOM_AVAILABLE);
+		RoomStudentMapping mapping = studentRepo.findByStudentIdAndStatus(studentId, "Y")
+				.orElseThrow(() -> new IllegalArgumentException("Student not assigned"));
 
-        List<OptionData> options = new ArrayList<>();
+		return map(mapping.getRoom());
+	}
 
-        for (Room room : rooms) {
-            options.add(new OptionData(room.getRoomNumber(), room.getRoomNumber()));
-        }
+	@Override
+	public List<OptionData> getEnabledRoomOptions() {
 
-        return options;
-    }
+		log.info("Fetching enabled room options");
 
-    @Override
-    public RoomDto getRoomByRoomNumber(String roomNumber) {
+		List<Room> rooms = roomRepository.findByStatus(RoomStatus.ROOM_AVAILABLE);
 
-        log.info("Fetching room details for roomNumber={}", roomNumber);
+		List<OptionData> options = new ArrayList<>();
 
-        Room room = roomRepository.findByRoomNumber(roomNumber)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Room not found with roomNumber " + roomNumber));
+		for (Room room : rooms) {
+			options.add(new OptionData(room.getRoomNumber(), room.getRoomNumber()));
+		}
 
-        return map(room);
-    }
+		return options;
+	}
 
-    private List<RoomFacility> buildFacilities(RoomFacilityDto dto, Room room) {
+	@Override
+	public RoomDto getRoomByRoomNumber(String roomNumber) {
 
-        List<RoomFacility> list = new ArrayList<>();
-        if (dto == null)
-            return list;
+		log.info("Fetching room details for roomNumber={}", roomNumber);
 
-        add(list, FacilityType.FAN, dto.getNoOfFan(), room);
-        add(list, FacilityType.BULB, dto.getNoOfBulb(), room);
-        add(list, FacilityType.BED, dto.getNoOfBeds(), room);
-        add(list, FacilityType.CHAIR, dto.getNoOfChairs(), room);
-        add(list, FacilityType.TABLE, dto.getNoOfTables(), room);
+		Room room = roomRepository.findByRoomNumber(roomNumber)
+				.orElseThrow(() -> new IllegalArgumentException("Room not found with roomNumber " + roomNumber));
 
-        return list;
-    }
+		return map(room);
+	}
 
-    private void add(List<RoomFacility> list,
-                     FacilityType type,
-                     Integer qty,
-                     Room room) {
+	private List<RoomFacility> buildFacilities(RoomFacilityDto dto, Room room) {
 
-        if (qty != null && qty > 0) {
-            RoomFacility f = new RoomFacility();
-            f.setFacilityType(type);
-            f.setQuantity(qty);
-            f.setRoom(room);
-            list.add(f);
-        }
-    }
+		List<RoomFacility> list = new ArrayList<>();
+		if (dto == null)
+			return list;
 
-    private RoomDto map(Room room) {
+		add(list, FacilityType.FAN, dto.getNoOfFan(), room);
+		add(list, FacilityType.BULB, dto.getNoOfBulb(), room);
+		add(list, FacilityType.BED, dto.getNoOfBeds(), room);
+		add(list, FacilityType.CHAIR, dto.getNoOfChairs(), room);
+		add(list, FacilityType.TABLE, dto.getNoOfTables(), room);
 
-        RoomDto dto = new RoomDto();
-        dto.setRoomNo(room.getRoomNumber());
-        dto.setFloor(room.getFloor());
-        dto.setCapacity(room.getCapacity());
-        dto.setWardenId(room.getCreatedByWardenId());
-        dto.setStatus(room.getStatus());
-        dto.setOccupancyStatus(getOccupancyStatus(room));
-        dto.setRoomFacility(mapFacilities(room.getFacilities()));
-        dto.setStudents(mapStudents(room.getStudents()));
+		return list;
+	}
 
-        return dto;
-    }
+	private void add(List<RoomFacility> list, FacilityType type, Integer qty, Room room) {
 
-    private String getOccupancyStatus(Room room) {
+		if (qty != null && qty > 0) {
+			RoomFacility f = new RoomFacility();
+			f.setFacilityType(type);
+			f.setQuantity(qty);
+			f.setRoom(room);
+			list.add(f);
+		}
+	}
 
-        long allocated = room.getStudents()
-                .stream()
-                .filter(s -> "Y".equals(s.getStatus()))
-                .count();
+	private RoomDto map(Room room) {
 
-        return allocated >= room.getCapacity()
-                ? "FULL"
-                : "AVAILABLE";
-    }
+		RoomDto dto = new RoomDto();
+		dto.setRoomNo(room.getRoomNumber());
+		dto.setFloor(room.getFloor());
+		dto.setCapacity(room.getCapacity());
+		dto.setWardenId(room.getCreatedByWardenId());
+		dto.setStatus(room.getStatus());
+		dto.setOccupancyStatus(getOccupancyStatus(room));
+		dto.setRoomFacility(mapFacilities(room.getFacilities()));
+		dto.setStudents(mapStudents(room.getStudents()));
 
-    private RoomFacilityDto mapFacilities(List<RoomFacility> list) {
+		return dto;
+	}
 
-        if (list == null || list.isEmpty())
-            return null;
+	private String getOccupancyStatus(Room room) {
 
-        RoomFacilityDto dto = new RoomFacilityDto();
+		long allocated = room.getStudents().stream().filter(s -> "Y".equals(s.getStatus())).count();
 
-        for (RoomFacility f : list) {
-            switch (f.getFacilityType()) {
-                case FAN -> dto.setNoOfFan(f.getQuantity());
-                case BULB -> dto.setNoOfBulb(f.getQuantity());
-                case BED -> dto.setNoOfBeds(f.getQuantity());
-                case CHAIR -> dto.setNoOfChairs(f.getQuantity());
-                case TABLE -> dto.setNoOfTables(f.getQuantity());
-            }
-        }
-        return dto;
-    }
+		return allocated >= room.getCapacity() ? "FULL" : "AVAILABLE";
+	}
 
-    private List<StudentDto> mapStudents(List<RoomStudentMapping> list) {
+	private RoomFacilityDto mapFacilities(List<RoomFacility> list) {
 
-        List<StudentDto> dtoList = new ArrayList<>();
+		if (list == null || list.isEmpty())
+			return null;
 
-        if (list == null)
-            return dtoList;
+		RoomFacilityDto dto = new RoomFacilityDto();
 
-        for (RoomStudentMapping s : list) {
-            if ("Y".equals(s.getStatus())) {
-                StudentDto d = new StudentDto();
-                d.setStudentId(s.getStudentId());
-                d.setAssignedDate(s.getAssignedDate());
-                d.setStatus(s.getStatus());
-                dtoList.add(d);
-            }
-        }
-        return dtoList;
-    }
+		for (RoomFacility f : list) {
+			switch (f.getFacilityType()) {
+			case FAN -> dto.setNoOfFan(f.getQuantity());
+			case BULB -> dto.setNoOfBulb(f.getQuantity());
+			case BED -> dto.setNoOfBeds(f.getQuantity());
+			case CHAIR -> dto.setNoOfChairs(f.getQuantity());
+			case TABLE -> dto.setNoOfTables(f.getQuantity());
+			}
+		}
+		return dto;
+	}
+
+	private List<StudentDto> mapStudents(List<RoomStudentMapping> list) {
+
+		List<StudentDto> dtoList = new ArrayList<>();
+
+		if (list == null)
+			return dtoList;
+
+		for (RoomStudentMapping s : list) {
+			if ("Y".equals(s.getStatus())) {
+				StudentDto d = new StudentDto();
+				d.setStudentId(s.getStudentId());
+				d.setAssignedDate(s.getAssignedDate());
+				d.setStatus(s.getStatus());
+				dtoList.add(d);
+			}
+		}
+		return dtoList;
+	}
 }

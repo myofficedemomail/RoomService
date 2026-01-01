@@ -5,6 +5,7 @@ public class RoomReplaceRequest {
     private String studentId;
     private String fromRoomNumber;
     private String toRoomNumber;
+    private String wardenId;
 
     public String getStudentId() {
         return studentId;
@@ -29,4 +30,12 @@ public class RoomReplaceRequest {
     public void setToRoomNumber(String toRoomNumber) {
         this.toRoomNumber = toRoomNumber;
     }
+
+	public String getWardenId() {
+		return wardenId;
+	}
+
+	public void setWardenId(String wardenId) {
+		this.wardenId = wardenId;
+	}
 }

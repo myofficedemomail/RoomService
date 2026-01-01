@@ -8,7 +8,7 @@ public interface RoomAllocationService {
 	
     RoomAllocationResponse assignStudent(StudentAssignRequest request);
 
-    RoomAllocationResponse removeStudent(String roomNumber, String studentId);
+    RoomAllocationResponse removeStudent(String roomNumber, String studentId,String wardenId);
 
     RoomAllocationResponse replaceRoom(RoomReplaceRequest request);
 
